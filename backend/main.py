@@ -35,7 +35,7 @@ async def whatsapp_webhook(request: Request):
         
         # If target group is set, only process messages from that group
         if target_group and target_group != "" and remote_jid != target_group:
-            print(f"⏭️ Ignored: Message from wrong group (Received JID: {remote_jid}, Target: {target_group})")
+            print(f"Ignored: Message from wrong group (Received JID: {remote_jid}, Target: {target_group})")
             return {"status": "ignored", "reason": "not target group"}
             
         # Extract text (WhatsApp has different structures for simple and extended text)
@@ -50,8 +50,8 @@ async def whatsapp_webhook(request: Request):
             
         sender_name = data.get("pushName", "Unknown")
         
-        print(f"\n📩 New Message in Target Group from {sender_name}: '{text}'")
-        print("🤖 Analyzing with Gemini...")
+        print(f"\nNew Message in Target Group from {sender_name}: '{text}'")
+        print("Analyzing with Gemini...")
         
         # Analyze with Gemini
         model = genai.GenerativeModel('gemini-2.5-flash')
@@ -76,7 +76,7 @@ async def whatsapp_webhook(request: Request):
             lead_data = json.loads(response.text)
             
             if lead_data.get("is_lead"):
-                print("✅ LEAD IDENTIFIED! Details:")
+                print("LEAD IDENTIFIED! Details:")
                 print(json.dumps(lead_data, indent=2))
                 
                 # Append to leads.jsonl
@@ -118,11 +118,11 @@ async def whatsapp_webhook(request: Request):
 
                 return {"status": "success", "data": lead_data, "hubspot": hubspot_response}
             else:
-                print("❌ Not a lead. Ignoring.")
+                print("Not a lead. Ignoring.")
                 return {"status": "ignored", "reason": "not a lead"}
                 
         except Exception as e:
-            print("❌ Error parsing with Gemini:", e)
+            print("Error parsing with Gemini:", e)
             return {"status": "error", "message": str(e)}
 
     return {"status": "ignored", "reason": "unhandled event"}
